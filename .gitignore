@@ -1,0 +1,19 @@
+# Build outputs
+build/*
+!build/.gitkeep
+
+# Compiled files
+*.exe
+*.o
+*.out
+
+# Debug files
+*.pdb
+*.ilk
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
