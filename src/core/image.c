@@ -1,7 +1,12 @@
 #include <stdlib.h>
+#include <stdint.h>
 #include "image.h"
 
 Image *image_create(int width, int height){
+    // Reject invalid dimensions and products that cannot fit in size_t.
+    if (width <= 0 || height <= 0 || (size_t)width > SIZE_MAX / (size_t)height){
+        return NULL;
+    }
     //Allocating memory for Image struct
     Image *image = malloc(sizeof(Image));
     //Checking if malloc Failed
@@ -13,7 +18,7 @@ Image *image_create(int width, int height){
     image->height = height;
     image->channels = 1;
     //Allocating and Zeroing the Pixel Buffer
-    image->data = calloc(width * height, sizeof(unsigned char));
+    image->data = calloc((size_t)width * (size_t)height, sizeof(unsigned char));
     //preventing memory leak
     if (image->data == NULL){
         free(image);
@@ -36,7 +41,7 @@ void image_free(Image *image)
 void image_set_pixel(Image *image, int x, int y, unsigned char value){
 
     // Check if the image exists
-    if (image == NULL){
+    if (image == NULL || image->data == NULL){
 
         return;
     }
@@ -48,7 +53,7 @@ void image_set_pixel(Image *image, int x, int y, unsigned char value){
     }
 
     // Convert 2D coordinates into a 1D array index
-    int index = y * image->width + x;
+    size_t index = (size_t)y * (size_t)image->width + (size_t)x;
 
     // Change the pixel value
     image->data[index] = value;
@@ -57,7 +62,7 @@ void image_set_pixel(Image *image, int x, int y, unsigned char value){
 unsigned char image_get_pixel(Image *image, int x, int y){
 
     // Check if the image exists
-    if (image == NULL){
+    if (image == NULL || image->data == NULL){
         return 0;
     }
 
@@ -67,7 +72,7 @@ unsigned char image_get_pixel(Image *image, int x, int y){
     }
 
     // Convert 2D coordinates into a 1D array index
-    int index = y * image->width + x;
+    size_t index = (size_t)y * (size_t)image->width + (size_t)x;
 
     // Return the pixel value
     return image->data[index];

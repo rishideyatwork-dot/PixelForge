@@ -1,19 +1,16 @@
-# Build outputs
-build/*
-!build/.gitkeep
-
-# Compiled files
+# Build artifacts
+/build/
 *.exe
 *.o
 *.out
-
-# Debug files
 *.pdb
 *.ilk
 
-# IDE
-.vscode/
+# Generated preview and output files
+/preview.bmp
+/output/
 
-# OS
+# Editor and operating system files
+.vscode/
 .DS_Store
 Thumbs.db

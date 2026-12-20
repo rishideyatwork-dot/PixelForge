@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <math.h>
+#include <stddef.h>
 #include "processing.h"
 
 // Inverts the brightness of an image
@@ -10,10 +12,10 @@ void image_invert(Image *image){
     }
 
     // Calculate the total number of pixels
-    int total = image->width * image->height;
+    size_t total = (size_t)image->width * (size_t)image->height;
 
     // Invert every pixel
-    for (int i = 0; i < total; i++){
+    for (size_t i = 0; i < total; i++){
 
         image->data[i] = 255 - image->data[i];
     }
@@ -27,10 +29,10 @@ void image_brightness(Image *image, int adjustment){
     }
 
     // Calculate total number of pixels
-    int total = image->width * image->height;
+    size_t total = (size_t)image->width * (size_t)image->height;
 
     // Adjust every pixel
-    for (int i = 0; i < total; i++){
+    for (size_t i = 0; i < total; i++){
 
         int new_value = image->data[i] + adjustment;
 
@@ -57,10 +59,10 @@ void image_threshold(Image *image, unsigned char threshold){
     }
 
     // Calculate the total number of pixels
-    int total = image->width * image->height;
+    size_t total = (size_t)image->width * (size_t)image->height;
 
     // Process every pixel
-    for (int i = 0; i < total; i++){
+    for (size_t i = 0; i < total; i++){
 
         // Check whether the pixel is above or below the threshold
         if (image->data[i] >= threshold){
@@ -79,14 +81,14 @@ void image_threshold(Image *image, unsigned char threshold){
 void image_contrast(Image *image, float factor){
 
     // Check if image exists
-    if (image == NULL || image->data == NULL){
+    if (image == NULL || image->data == NULL || !isfinite(factor)){
         return;
     }
 
-    int total_pixels = image->width * image->height;
+    size_t total_pixels = (size_t)image->width * (size_t)image->height;
 
     // Loop through every pixel
-    for (int i = 0; i < total_pixels; i++){
+    for (size_t i = 0; i < total_pixels; i++){
 
         // Apply contrast formula
         float new_pixel = (image->data[i] - 128) * factor + 128;
@@ -119,10 +121,10 @@ void image_flip_horizontal(Image *image){
         for (int x = 0; x < image->width / 2; x++){
 
             // Calculate current pixel index
-            int left = y * image->width + x;
+            size_t left = (size_t)y * (size_t)image->width + (size_t)x;
 
             // Calculate opposite pixel index
-            int right = y * image->width + (image->width - 1 - x);
+            size_t right = (size_t)y * (size_t)image->width + (size_t)(image->width - 1 - x);
 
             // Swap pixels
             unsigned char temp = image->data[left];
@@ -150,9 +152,9 @@ void image_flip_vertical(Image *image){
         for (int x = 0; x < image->width; x++){
 
             // Calculate pixel indexes
-            int top = y * image->width + x;
+            size_t top = (size_t)y * (size_t)image->width + (size_t)x;
 
-            int bottom = opposite_y * image->width + x;
+            size_t bottom = (size_t)opposite_y * (size_t)image->width + (size_t)x;
 
             // Swap pixels
             unsigned char temp = image->data[top];

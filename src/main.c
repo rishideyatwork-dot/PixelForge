@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include "core/image.h"
 #include "core/io.h"
@@ -43,7 +44,7 @@ int main(void)
 
 
     // Calculate total number of pixels
-    int total_pixels = image->width * image->height;
+    size_t total_pixels = (size_t)image->width * (size_t)image->height;
 
 
     // Allocate memory for original image pixels
@@ -59,6 +60,10 @@ int main(void)
 
     // Copy original pixels
     memcpy(original_pixels, image->data, total_pixels);
+
+    // Display original image
+    printf("\nOpening original image...\n");
+    image_view(image);
 
 
     int choice;
@@ -78,6 +83,7 @@ int main(void)
         printf("8. Reset Image\n");
         printf("9. Image Information\n");
         printf("10. Exit\n");
+        printf("11. View Current Image\n");
 
         printf("=====================================\n");
 
@@ -162,6 +168,11 @@ int main(void)
                     break;
                 }
 
+                if (!isfinite(factor)){
+                    printf("Contrast factor must be finite!\n");
+                    break;
+                }
+
                 image_contrast(image, factor);
 
                 printf("Contrast adjusted successfully!\n");
@@ -229,7 +240,7 @@ int main(void)
 
                 printf("Width: %d pixels\n", image->width);
                 printf("Height: %d pixels\n", image->height);
-                printf("Total pixels: %d\n", total_pixels);
+                printf("Total pixels: %zu\n", total_pixels);
 
                 printf("========================================\n");
 
@@ -246,6 +257,14 @@ int main(void)
                 printf("Thank you for using PixelForge!\n");
 
                 return 0;
+
+            case 11:
+                // Show the current in-memory image, including all edits so far.
+                printf("\nOpening processed image...\n");
+                if (!image_view(image)){
+                    printf("Could not display current image.\n");
+                }
+                break;
 
 
             default:

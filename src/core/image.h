@@ -11,7 +11,7 @@ typedef struct{
 
 } Image;
 
-Image *image_create(int height, int width);
+Image *image_create(int width, int height);
 void image_free(Image *image);
 
 // Changes the value of a pixel
