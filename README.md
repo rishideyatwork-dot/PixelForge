@@ -1,4 +1,5 @@
 # PixelForge
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 PixelForge is a small, menu-driven image processing program written in C. It loads grayscale images, applies basic pixel operations, and saves the result as a Portable Graymap (PGM) file. The project is intended as a beginner-friendly example of C structs, dynamic memory, file I/O, and modular code.
 
