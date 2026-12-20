@@ -1,16 +1,94 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include "io.h"
 
-// Loads a PGM image
+// Reads a token and skips whitespace and comments
+static int read_token(FILE *file, char *buffer, size_t size){
+
+    int ch;
+    size_t i = 0;
+
+    // Skip whitespace and comments
+    while ((ch = fgetc(file)) != EOF){
+
+        if (isspace((unsigned char)ch)){
+            continue;
+        }
+
+        if (ch == '#'){
+
+            while ((ch = fgetc(file)) != EOF && ch != '\n'){
+            }
+
+            continue;
+        }
+
+        break;
+    }
+
+    if (ch == EOF){
+        return 0;
+    }
+
+    // Read the token
+    while (ch != EOF && !isspace((unsigned char)ch) && ch != '#'){
+
+        if (i + 1 >= size){
+            return 0;
+        }
+
+        buffer[i++] = (char)ch;
+
+        ch = fgetc(file);
+    }
+
+    // Handle a comment immediately following a token
+    if (ch == '#'){
+
+        while ((ch = fgetc(file)) != EOF && ch != '\n'){
+        }
+    }
+
+    buffer[i] = '\0';
+
+    return 1;
+}
+
+// Reads and validates an integer token
+static int read_integer(FILE *file, int *value){
+
+    char token[64];
+    char *end;
+
+    if (!read_token(file, token, sizeof(token))){
+        return 0;
+    }
+
+    errno = 0;
+
+    long number = strtol(token, &end, 10);
+
+    if (errno != 0 || *end != '\0' ||
+        number < 0 || number > INT_MAX){
+
+        return 0;
+    }
+
+    *value = (int)number;
+
+    return 1;
+}
+
+// Loads a P2 PGM image
 Image *image_load(const char *filename){
 
-    char format[3];
-    int width;
-    int height;
-    int max_value;
+    if (filename == NULL){
+        return NULL;
+    }
 
-    // Open the file
     FILE *file = fopen(filename, "r");
 
     if (file == NULL){
@@ -18,31 +96,36 @@ Image *image_load(const char *filename){
         return NULL;
     }
 
-    // Read image format
-    if (fscanf(file, "%2s", format) != 1){
-        fclose(file);
-        return NULL;
-    }
+    char format[8];
 
-    // Check format
-    if (format[0] != 'P' || format[1] != '2'){
+    int width;
+    int height;
+    int max_value;
+
+    // Read image format
+    if (!read_token(file, format, sizeof(format)) ||
+        format[0] != 'P' || format[1] != '2' || format[2] != '\0'){
+
         printf("Unsupported image format!\n");
         fclose(file);
         return NULL;
     }
 
-    // Read dimensions
-    if (fscanf(file, "%d %d", &width, &height) != 2 ||
-        fscanf(file, "%d", &max_value) != 1){
+    // Read image dimensions and maximum pixel value
+    if (!read_integer(file, &width) ||
+        !read_integer(file, &height) ||
+        !read_integer(file, &max_value)){
 
+        printf("Invalid PGM header!\n");
         fclose(file);
         return NULL;
     }
 
-    // Validate dimensions and pixel range
-    if (width <= 0 || height <= 0 || max_value != 255){
+    // Validate image properties
+    if (width <= 0 || height <= 0 ||
+        max_value <= 0 || max_value > 255){
 
-        printf("Invalid image dimensions or pixel range!\n");
+        printf("Invalid image dimensions or maximum pixel value!\n");
         fclose(file);
         return NULL;
     }
@@ -55,21 +138,28 @@ Image *image_load(const char *filename){
         return NULL;
     }
 
-    // Read pixel values
-    for (int i = 0; i < width * height; i++){
+    // Read pixel data
+    for (size_t i = 0; i < (size_t)width * (size_t)height; i++){
 
-        if (fscanf(file, "%hhu", &image->data[i]) != 1){
+        int pixel;
 
-            printf("Error reading pixel data!\n");
+        if (!read_integer(file, &pixel) ||
+            pixel > max_value){
+
+            printf("Invalid pixel data!\n");
 
             image_destroy(image);
             fclose(file);
 
             return NULL;
         }
+
+        // Scale pixel intensity to 0-255
+        image->data[i] = (unsigned char)(
+            (pixel * 255L + max_value / 2) / max_value
+        );
     }
 
-    // Close file
     fclose(file);
 
     return image;

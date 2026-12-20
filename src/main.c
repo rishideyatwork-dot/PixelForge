@@ -1,174 +1,260 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "core/image.h"
 #include "core/io.h"
 #include "core/processing.h"
 
 
-int main(void){
-
-    // Display application welcome message
+int main(void)
+{
+    // Display welcome message
     printf("=================================\n");
     printf("       WELCOME TO PIXELFORGE\n");
     printf("=================================\n\n");
 
 
-    // Variable to store the input filename
+    // Store input filename
     char input_filename[256];
 
-    // Ask the user for an input image
     printf("Enter input image filename: ");
 
-    if (scanf("%255s", input_filename) != 1){
+    if (scanf("%255s", input_filename) != 1)
+    {
         printf("Invalid input!\n");
         return 1;
     }
 
 
-    // Load the image into memory
+    // Load input image
     Image *image = image_load(input_filename);
 
-    // Check if image loading was successful
-    if (image == NULL){
+    if (image == NULL)
+    {
         printf("Failed to load image!\n");
         return 1;
     }
+
 
     printf("\nImage loaded successfully!\n");
     printf("Width: %d pixels\n", image->width);
     printf("Height: %d pixels\n", image->height);
 
 
-    // Display available image processing operations
-    printf("\n=================================\n");
-    printf("       IMAGE OPERATIONS\n");
-    printf("=================================\n");
-
-    printf("1. Invert Image\n");
-    printf("2. Adjust Brightness\n");
-    printf("3. Apply Threshold\n");
-
-    printf("\nChoose an operation: ");
+    // Calculate total number of pixels
+    int total_pixels = image->width * image->height;
 
 
-    // Variable to store user's choice
-    int choice;
+    // Allocate memory for original image pixels
+    unsigned char *original_pixels = malloc(total_pixels);
 
-    if (scanf("%d", &choice) != 1){
-        printf("Invalid choice!\n");
+    if (original_pixels == NULL)
+    {
+        printf("Memory allocation failed!\n");
         image_destroy(image);
         return 1;
     }
 
 
-    // Execute the selected operation
-    switch(choice){
-
-        case 1:
-
-            // Invert image brightness
-            image_invert(image);
-
-            printf("\nImage inverted successfully!\n");
-
-            break;
+    // Copy original pixels
+    memcpy(original_pixels, image->data, total_pixels);
 
 
-        case 2: {
+    int choice;
 
-            // Variable to store brightness adjustment
-            int adjustment;
+    // Main application loop
+    while (1)
+    {
+        printf("\n========== PIXELFORGE MENU ==========\n");
 
-            printf("Enter brightness adjustment (-255 to 255): ");
+        printf("1. Invert Image\n");
+        printf("2. Adjust Brightness\n");
+        printf("3. Apply Threshold\n");
+        printf("4. Adjust Contrast\n");
+        printf("5. Flip Horizontally\n");
+        printf("6. Flip Vertically\n");
+        printf("7. Save Image\n");
+        printf("8. Reset Image\n");
+        printf("9. Image Information\n");
+        printf("10. Exit\n");
 
-            if (scanf("%d", &adjustment) != 1 ||
-                adjustment < -255 || adjustment > 255){
+        printf("=====================================\n");
 
-                printf("Invalid brightness adjustment!\n");
-                image_destroy(image);
-                return 1;
-            }
-
-            // Apply brightness adjustment
-            image_brightness(image, adjustment);
-
-            printf("\nBrightness adjusted successfully!\n");
-
-            break;
-        }
-
-
-        case 3: {
-
-            // Variable to store threshold value
-            int threshold;
-
-            printf("Enter threshold value (0 to 255): ");
-
-            if (scanf("%d", &threshold) != 1 ||
-                threshold < 0 || threshold > 255){
-
-                printf("Invalid threshold value!\n");
-                image_destroy(image);
-                return 1;
-            }
-
-            // Apply threshold operation
-            image_threshold(image, (unsigned char)threshold);
-
-            printf("\nThreshold applied successfully!\n");
-
-            break;
-        }
+        printf("Enter your choice: ");
 
 
-        default:
+        // Read user's choice
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input!\n");
 
-            printf("\nInvalid operation selected!\n");
-
+            free(original_pixels);
             image_destroy(image);
 
             return 1;
+        }
+
+
+        // Execute selected operation
+        switch (choice)
+        {
+            case 1:
+
+                image_invert(image);
+
+                printf("\nImage inverted successfully!\n");
+
+                break;
+
+
+            case 2:
+            {
+                int adjustment;
+
+                printf("Enter brightness adjustment (-255 to 255): ");
+
+                if (scanf("%d", &adjustment) != 1 ||
+                    adjustment < -255 || adjustment > 255)
+                {
+                    printf("Invalid brightness adjustment!\n");
+                    break;
+                }
+
+                image_brightness(image, adjustment);
+
+                printf("Brightness adjusted successfully!\n");
+
+                break;
+            }
+
+
+            case 3:
+            {
+                int threshold;
+
+                printf("Enter threshold value (0 to 255): ");
+
+                if (scanf("%d", &threshold) != 1 ||
+                    threshold < 0 || threshold > 255)
+                {
+                    printf("Invalid threshold value!\n");
+                    break;
+                }
+
+                image_threshold(image, (unsigned char)threshold);
+
+                printf("Threshold applied successfully!\n");
+
+                break;
+            }
+
+
+            case 4:
+            {
+                float factor;
+
+                printf("Enter contrast factor: ");
+
+                if (scanf("%f", &factor) != 1)
+                {
+                    printf("Invalid contrast factor!\n");
+                    break;
+                }
+
+                image_contrast(image, factor);
+
+                printf("Contrast adjusted successfully!\n");
+
+                break;
+            }
+
+
+            case 5:
+
+                image_flip_horizontal(image);
+
+                printf("Image flipped horizontally!\n");
+
+                break;
+
+
+            case 6:
+
+                image_flip_vertical(image);
+
+                printf("Image flipped vertically!\n");
+
+                break;
+
+
+            case 7:
+            {
+                char output_filename[256];
+
+                printf("Enter output filename: ");
+
+                if (scanf("%255s", output_filename) != 1)
+                {
+                    printf("Invalid filename!\n");
+                    break;
+                }
+
+                if (image_save(output_filename, image))
+                {
+                    printf("Image saved successfully!\n");
+                }
+                else
+                {
+                    printf("Failed to save image!\n");
+                }
+
+                break;
+            }
+
+
+            case 8:
+
+                // Restore original image pixels
+                memcpy(image->data, original_pixels, total_pixels);
+
+                printf("Image restored to original state!\n");
+
+                break;
+
+
+            case 9:
+
+                printf("\n========== IMAGE INFORMATION ==========\n");
+
+                printf("Width: %d pixels\n", image->width);
+                printf("Height: %d pixels\n", image->height);
+                printf("Total pixels: %d\n", total_pixels);
+
+                printf("========================================\n");
+
+                break;
+
+
+            case 10:
+
+                printf("\nExiting PixelForge...\n");
+
+                free(original_pixels);
+                image_destroy(image);
+
+                printf("Thank you for using PixelForge!\n");
+
+                return 0;
+
+
+            default:
+
+                printf("Invalid operation selected!\n");
+
+                break;
+        }
     }
-
-
-    // Variable to store output filename
-    char output_filename[256];
-
-    printf("\nEnter output filename: ");
-
-    if (scanf("%255s", output_filename) != 1){
-        printf("Invalid filename!\n");
-        image_destroy(image);
-        return 1;
-    }
-
-
-    // Save the processed image
-    if (image_save(output_filename, image)){
-
-        printf("\nImage saved successfully!\n");
-
-    }
-    else{
-
-        printf("\nFailed to save image!\n");
-
-        image_destroy(image);
-
-        return 1;
-    }
-
-
-    // Release dynamically allocated memory
-    image_destroy(image);
-
-
-    // Display completion message
-    printf("\n=================================\n");
-    printf("       PIXELFORGE COMPLETE\n");
-    printf("=================================\n");
 
     return 0;
 }

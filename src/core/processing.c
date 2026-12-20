@@ -75,3 +75,91 @@ void image_threshold(Image *image, unsigned char threshold){
         }
     }
 }
+// Adjust image contrast
+void image_contrast(Image *image, float factor){
+
+    // Check if image exists
+    if (image == NULL || image->data == NULL){
+        return;
+    }
+
+    int total_pixels = image->width * image->height;
+
+    // Loop through every pixel
+    for (int i = 0; i < total_pixels; i++){
+
+        // Apply contrast formula
+        float new_pixel = (image->data[i] - 128) * factor + 128;
+
+        // Prevent values below 0
+        if (new_pixel < 0){
+            new_pixel = 0;
+        }
+
+        // Prevent values above 255
+        if (new_pixel > 255){
+            new_pixel = 255;
+        }
+
+        // Store the new pixel value
+        image->data[i] = (unsigned char)new_pixel;
+    }
+}
+// Flip image horizontally
+void image_flip_horizontal(Image *image){
+
+    if (image == NULL || image->data == NULL){
+        return;
+    }
+
+    // Loop through every row
+    for (int y = 0; y < image->height; y++){
+
+        // Only loop through half the width
+        for (int x = 0; x < image->width / 2; x++){
+
+            // Calculate current pixel index
+            int left = y * image->width + x;
+
+            // Calculate opposite pixel index
+            int right = y * image->width + (image->width - 1 - x);
+
+            // Swap pixels
+            unsigned char temp = image->data[left];
+
+            image->data[left] = image->data[right];
+
+            image->data[right] = temp;
+        }
+    }
+}
+// Flip image vertically
+void image_flip_vertical(Image *image){
+
+    if (image == NULL || image->data == NULL){
+        return;
+    }
+
+    // Loop through half the image height
+    for (int y = 0; y < image->height / 2; y++){
+
+        // Find the opposite row
+        int opposite_y = image->height - 1 - y;
+
+        // Loop through every column
+        for (int x = 0; x < image->width; x++){
+
+            // Calculate pixel indexes
+            int top = y * image->width + x;
+
+            int bottom = opposite_y * image->width + x;
+
+            // Swap pixels
+            unsigned char temp = image->data[top];
+
+            image->data[top] = image->data[bottom];
+
+            image->data[bottom] = temp;
+        }
+    }
+}
