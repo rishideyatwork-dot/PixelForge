@@ -10,13 +10,11 @@
 
 int main(void)
 {
-    // Display welcome message
     printf("=================================\n");
     printf("       WELCOME TO PIXELFORGE\n");
     printf("=================================\n\n");
 
 
-    // Store input filename
     char input_filename[256];
 
     printf("Enter input image filename: ");
@@ -28,7 +26,6 @@ int main(void)
     }
 
 
-    // Load input image
     Image *image = image_load(input_filename);
 
     if (image == NULL)
@@ -43,11 +40,9 @@ int main(void)
     printf("Height: %d pixels\n", image->height);
 
 
-    // Calculate total number of pixels
     size_t total_pixels = (size_t)image->width * (size_t)image->height;
 
 
-    // Allocate memory for original image pixels
     unsigned char *original_pixels = malloc(total_pixels);
 
     if (original_pixels == NULL)
@@ -58,17 +53,14 @@ int main(void)
     }
 
 
-    // Copy original pixels
     memcpy(original_pixels, image->data, total_pixels);
 
-    // Display original image
     printf("\nOpening original image...\n");
     image_view(image);
 
 
     int choice;
 
-    // Main application loop
     while (1)
     {
         printf("\n========== PIXELFORGE MENU ==========\n");
@@ -90,7 +82,6 @@ int main(void)
         printf("Enter your choice: ");
 
 
-        // Read user's choice
         if (scanf("%d", &choice) != 1)
         {
             printf("Invalid input!\n");
@@ -102,7 +93,6 @@ int main(void)
         }
 
 
-        // Execute selected operation
         switch (choice)
         {
             case 1:
@@ -226,7 +216,6 @@ int main(void)
 
             case 8:
 
-                // Restore original image pixels
                 memcpy(image->data, original_pixels, total_pixels);
 
                 printf("Image restored to original state!\n");
@@ -259,7 +248,6 @@ int main(void)
                 return 0;
 
             case 11:
-                // Show the current in-memory image, including all edits so far.
                 printf("\nOpening processed image...\n");
                 if (!image_view(image)){
                     printf("Could not display current image.\n");

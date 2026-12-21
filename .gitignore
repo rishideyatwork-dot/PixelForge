@@ -1,4 +1,3 @@
-# Build artifacts
 /build/
 *.exe
 *.o
@@ -6,11 +5,9 @@
 *.pdb
 *.ilk
 
-# Generated preview and output files
 /preview.bmp
 /output/
 
-# Editor and operating system files
 .vscode/
 .DS_Store
 Thumbs.db
